@@ -82,14 +82,18 @@ img{pointer-events:none}
 /* ---------- home ---------- */
 #home{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 .scene{position:relative;height:min(42vh, 56.25vw);min-height:170px;max-height:420px;overflow:hidden;background:#BFE6F7}
-.scene > img{width:100%;height:100%;object-fit:cover}
+/* soft blurred copy of the painting, seen past the edges of the art on wide screens */
+.scene::before{content:'';position:absolute;inset:-40px;background:url(art/scene-home.webp) center/100% 100%;filter:blur(22px) saturate(1.05) brightness(1.08);opacity:0}
+.scene::after{content:'';position:absolute;inset:0;background:rgba(255,248,252,.28);opacity:0}
+.scene .art{position:relative;z-index:1;width:100%;height:100%;margin:0 auto}
+.scene .art > img{width:100%;height:100%;object-fit:cover}
 .ground{
   position:relative;z-index:2;margin-top:-30px;min-height:calc(58vh + 30px);background:var(--mint-bg);border-radius:34px 34px 0 0;
   padding:22px var(--padR) calc(28px + env(safe-area-inset-bottom,0px)) var(--padL);
 }
 .ground-inner{width:min(100%, 780px);margin:0 auto;position:relative}
 /* the logo floats in the painted sky, between the unicorn and the castle */
-.scene{container-type:size}
+.scene .art{container-type:size}
 .home-logo{position:absolute;z-index:2;margin:0;left:55%;top:calc(var(--top) - 2px);transform:translateX(-50%);
   width:min(50%, calc(100% - 2 * (var(--tap) + 18px)), 240px);pointer-events:none;line-height:0}
 @supports (width:1cqh){.home-logo{width:min(52cqw, 100cqw - 2 * (var(--tap) + 18px), (100cqh - var(--top)) * 1.05)}}
@@ -144,10 +148,41 @@ img{pointer-events:none}
   .gcard .nm b i{width:clamp(20px,14cqi,30px);height:clamp(20px,14cqi,30px)}
   .gcard .nm b i svg{width:60%;height:60%}
 }
-/* big screens: keep the small painting from being stretched edge to edge */
-@media (min-width:1100px){
-  .scene{width:1024px;margin:16px auto 0;border-radius:34px;max-height:440px}
-  .ground{background:transparent}
+/* tablets and up: the painting runs edge to edge (feathered into a soft blur where the screen is wider than the art),
+   the mint ground slides over it like on a phone, and the picture cards grow to fill the room */
+@media (min-width:640px){
+  :root{--sh:min(56.25vw, 52vh, 620px)}
+  .scene{height:var(--sh);max-height:none}
+  .scene::before,.scene::after{opacity:1}
+  .scene .art{width:min(100%, calc(var(--sh) * 2.6))}
+  .ground{
+    margin-top:-34px;min-height:calc(100vh - var(--sh) + 34px);border-radius:38px 38px 0 0;padding-top:26px;
+    background:
+      radial-gradient(ellipse 60% 50% at 0% 100%, rgba(183,156,255,.16), transparent 70%),
+      radial-gradient(ellipse 60% 50% at 100% 100%, rgba(255,126,182,.13), transparent 70%),
+      var(--mint-bg);
+    box-shadow:0 -6px 18px rgba(42,34,80,.06);
+  }
+  .ground-inner{width:min(100%, 1140px, calc((100vh - var(--sh)) * 3))}
+  .cards{gap:clamp(16px, 2vw, 26px)}
+  .gcard{border-radius:26px}
+  .hello{font-size:clamp(1.45rem, 2.2vw, 1.9rem);margin-bottom:clamp(14px, 2vh, 22px)}
+  .hello svg{width:22px;height:22px}
+}
+/* upright tablets: two big cards a row, sized so both rows fit under the painting */
+@media (min-width:640px) and (orientation:portrait){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ground-inner{width:min(100%, 640px, calc(100vh - var(--sh) - 180px))}
+}
+/* the art only feathers into the blur when there is blur beside it */
+@media (min-width:640px) and (orientation:landscape){
+  .scene .art{-webkit-mask-image:linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);mask-image:linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent)}
+}
+@media (min-width:640px) and (orientation:landscape) and (max-height:700px){
+  :root{--sh:min(56.25vw, 40vh)}
+  .scene .art{width:100%;-webkit-mask-image:none;mask-image:none}
+  .hello{font-size:1.2rem;margin-bottom:10px}
+  .ground-inner{width:min(100%, 960px, calc((100vh - var(--sh)) * 3.4))}
 }
 .wiggle{animation:wiggle .5s ease}
 @keyframes wiggle{20%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
@@ -421,8 +456,10 @@ img{pointer-events:none}
 <!-- HOME -->
 <section class="view" id="home">
   <div class="scene">
-    <img src="art/scene-home.webp" alt="" width="1280" height="720" fetchpriority="high">
-    <h1 class="home-logo"><img src="art/logo-palace.svg" alt="Violet's Sparkle Palace" width="624" height="334"></h1>
+    <div class="art">
+      <img src="art/scene-home.webp" alt="" width="1280" height="720" fetchpriority="high">
+      <h1 class="home-logo"><img src="art/logo-palace.svg" alt="Violet's Sparkle Palace" width="624" height="334"></h1>
+    </div>
   </div>
   <div class="ground">
     <div class="ground-inner">
